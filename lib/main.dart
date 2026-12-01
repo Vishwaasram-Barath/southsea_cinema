@@ -3,9 +3,24 @@ import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
+import 'package:flutter/foundation.dart';
+
+bool isSupportedPlatform() {
+  if (kIsWeb) {
+    return false;
+  }
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return true;
+  }
+  return false;
+}
 
 void main() {
-  runApp(const SouthseaCinemaApp());
+  if (isSupportedPlatform()) {
+    runApp(const SouthseaCinemaApp());
+  } else {
+    runApp(const UnsupportedPlatformApp());
+  }
 }
 
 class SouthseaCinemaApp extends StatelessWidget {
