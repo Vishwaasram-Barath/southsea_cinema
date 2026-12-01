@@ -181,4 +181,58 @@ void main() {
     expect(find.text('2 x Test Film'), findsOneWidget);
     expect(find.textContaining('Could not save your booking'), findsOneWidget);
   });
+  testWidgets('Deleting the middle film leaves the other two',
+      (WidgetTester tester) async {
+    const Movie filmOne = Movie(
+      id: 't1',
+      title: 'Film One',
+      ageRating: 'PG',
+      synopsis: 'First test film.',
+      screeningTime: 'Friday 18:00',
+      imagePath: 'assets/images/test.jpeg',
+      price: 7.5,
+    );
+    const Movie filmTwo = Movie(
+      id: 't2',
+      title: 'Film Two',
+      ageRating: 'PG',
+      synopsis: 'Second test film.',
+      screeningTime: 'Friday 20:00',
+      imagePath: 'assets/images/test.jpeg',
+      price: 7.5,
+    );
+    const Movie filmThree = Movie(
+      id: 't3',
+      title: 'Film Three',
+      ageRating: 'PG',
+      synopsis: 'Third test film.',
+      screeningTime: 'Saturday 18:00',
+      imagePath: 'assets/images/test.jpeg',
+      price: 7.5,
+    );
+
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: filmOne, quantity: 1),
+    );
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: filmTwo, quantity: 1),
+    );
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: filmThree, quantity: 1),
+    );
+
+    await showBasketView(tester);
+
+    expect(find.text('1 x Film One'), findsOneWidget);
+    expect(find.text('1 x Film Two'), findsOneWidget);
+    expect(find.text('1 x Film Three'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('delete_t2')));
+    await tester.pump();
+
+    expect(find.text('1 x Film One'), findsOneWidget);
+    expect(find.text('1 x Film Two'), findsNothing);
+    expect(find.text('1 x Film Three'), findsOneWidget);
+    expect(BasketRepository.instance.getItems().length, 2);
+  });
 }
