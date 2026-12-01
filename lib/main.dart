@@ -40,3 +40,27 @@ class SouthseaCinemaApp extends StatelessWidget {
     );
   }
 }
+
+class UnsupportedPlatformApp extends StatelessWidget {
+  const UnsupportedPlatformApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24.0),
+            child: Text(
+              'This app saves bookings with SQLite and is set up to run on '
+              'Android only. Stop the app and run it on an Android emulator '
+              'or device instead.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
