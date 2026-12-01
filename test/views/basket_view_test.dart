@@ -6,6 +6,7 @@ import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:southsea_cinema/models/booking.dart';
 
 const Movie testMovie = Movie(
   id: 't1',
@@ -94,5 +95,90 @@ void main() {
       findsOneWidget,
     );
     expect(BasketRepository.instance.getItems(), isEmpty);
+  });
+  testWidgets('Checkout saves a booking and lists it below the basket',
+      (WidgetTester tester) async {
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: testMovie, quantity: 2),
+    );
+
+    await showBasketView(tester);
+    await tapCheckout(tester);
+
+    final List<Booking>? bookings = await tester.runAsync(() async {
+      return await CinemaDatabase.instance.getAllBookings();
+    });
+
+    expect(bookings, isNotNull);
+    if (bookings != null) {
+      expect(bookings.length, 1);
+      expect(bookings[0].bookingNumber, 1001);
+      expect(bookings[0].summary, '2 x Test Film');
+      expect(bookings[0].total, 15.0);
+    }
+    expect(BasketRepository.instance.getItems(), isEmpty);
+    expect(
+      find.text('Thanks, your tickets are booked (booking 1001)'),
+      findsOneWidget,
+    );
+    expect(find.text('Booking #1001'), findsOneWidget);
+    expect(find.text('2 x Test Film'), findsOneWidget);
+  });
+
+  testWidgets('Past bookings are listed newest first',
+      (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await CinemaDatabase.instance.insertBooking(
+        const Booking(
+          bookingNumber: 1001,
+          summary: '1 x Test Film',
+          total: 7.5,
+          date: '01/01/2026 10:00',
+        ),
+      );
+      await CinemaDatabase.instance.insertBooking(
+        const Booking(
+          bookingNumber: 1002,
+          summary: '2 x Test Film',
+          total: 15.0,
+          date: '02/01/2026 11:00',
+        ),
+      );
+    });
+
+    await showBasketView(tester);
+
+    expect(find.text('Booking #1002'), findsOneWidget);
+    expect(find.text('Booking #1001'), findsOneWidget);
+    final double newestY = tester.getTopLeft(find.text('Booking #1002')).dy;
+    final double oldestY = tester.getTopLeft(find.text('Booking #1001')).dy;
+    expect(newestY, lessThan(oldestY));
+  });
+
+  testWidgets('shows a message when there are no past bookings',
+      (WidgetTester tester) async {
+    await showBasketView(tester);
+
+    expect(find.text('Past bookings'), findsOneWidget);
+    expect(find.text('No bookings yet'), findsOneWidget);
+  });
+
+  testWidgets('Checkout keeps the basket when saving fails',
+      (WidgetTester tester) async {
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: testMovie, quantity: 2),
+    );
+
+    await tester.runAsync(() async {
+      final Database database = await CinemaDatabase.instance.database;
+      await database.execute('DROP TABLE bookings');
+    });
+
+    await showBasketView(tester);
+    await tapCheckout(tester);
+
+    expect(BasketRepository.instance.getItems().length, 1);
+    expect(find.text('2 x Test Film'), findsOneWidget);
+    expect(find.textContaining('Could not save your booking'), findsOneWidget);
   });
 }
