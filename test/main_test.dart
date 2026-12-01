@@ -9,12 +9,27 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:flutter/foundation.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  setUp(() {
+  setUp(() async {
     rootBundle.clear();
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    sqfliteFfiInit();
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: CinemaDatabase.instance.createTables,
+      ),
+    );
+    CinemaDatabase.instance.setDatabase(database);
+  });
+
+  tearDown(() async {
+    await CinemaDatabase.instance.close();
   });
   testWidgets('Home page displays movies and booking buttons',
       (WidgetTester tester) async {
@@ -65,7 +80,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('My Basket'));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('My Basket'));
+      await tester.pumpAndSettle();
+    });
     await tester.pumpAndSettle();
 
     expect(find.byType(BasketView), findsOneWidget);
