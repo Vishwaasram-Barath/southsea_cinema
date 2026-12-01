@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<void> bookTickets(WidgetTester tester, String quantity) async {
   await tester.tap(find.text('Book').first);
@@ -20,14 +22,38 @@ Future<void> bookTickets(WidgetTester tester, String quantity) async {
 Future<void> openBasket(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.menu));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('My Basket'));
+  await tester.runAsync(() async {
+    await tester.tap(find.text('My Basket'));
+    await tester.pumpAndSettle();
+  });
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapCheckout(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await tester.tap(find.text('Checkout'));
+    await tester.pumpAndSettle();
+  });
   await tester.pumpAndSettle();
 }
 
 void main() {
-  setUp(() {
+  setUp(() async {
     rootBundle.clear();
     BasketRepository.instance.clear();
+    sqfliteFfiInit();
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: CinemaDatabase.instance.createTables,
+      ),
+    );
+    CinemaDatabase.instance.setDatabase(database);
+  });
+
+  tearDown(() async {
+    await CinemaDatabase.instance.close();
   });
 
   testWidgets('Tickets for a JSON film can be added and removed',
@@ -58,10 +84,12 @@ void main() {
 
     expect(find.text('1 x Dune Part II'), findsOneWidget);
 
-    await tester.tap(find.text('Checkout'));
-    await tester.pump();
+    await tapCheckout(tester);
 
-    expect(find.text('Thanks, your tickets are booked'), findsOneWidget);
+    expect(
+      find.textContaining('Thanks, your tickets are booked'),
+      findsOneWidget,
+    );
     expect(find.text('Your basket is empty'), findsOneWidget);
     expect(BasketRepository.instance.getItems(), isEmpty);
   });
