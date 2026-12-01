@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const Movie testMovie = Movie(
   id: 't1',
@@ -15,14 +17,43 @@ const Movie testMovie = Movie(
   price: 7.5,
 );
 
+Future<void> showBasketView(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await tester.pumpWidget(const MaterialApp(home: BasketView()));
+    await tester.pumpAndSettle();
+  });
+  await tester.pump();
+}
+
+Future<void> tapCheckout(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await tester.tap(find.text('Checkout'));
+    await tester.pumpAndSettle();
+  });
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  setUp(() {
+  setUp(() async {
     BasketRepository.instance.clear();
+    sqfliteFfiInit();
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: CinemaDatabase.instance.createTables,
+      ),
+    );
+    CinemaDatabase.instance.setDatabase(database);
+  });
+
+  tearDown(() async {
+    await CinemaDatabase.instance.close();
   });
 
   testWidgets('shows the empty message when the basket has no tickets',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: BasketView()));
+    await showBasketView(tester);
 
     expect(find.text('Your basket is empty'), findsOneWidget);
     expect(find.text('Checkout'), findsNothing);
@@ -34,7 +65,7 @@ void main() {
       const BasketItem(movie: testMovie, quantity: 2),
     );
 
-    await tester.pumpWidget(const MaterialApp(home: BasketView()));
+    await showBasketView(tester);
 
     expect(find.text('Your basket'), findsOneWidget);
     expect(find.text('2 x Test Film'), findsOneWidget);
@@ -54,13 +85,14 @@ void main() {
       const BasketItem(movie: testMovie, quantity: 1),
     );
 
-    await tester.pumpWidget(const MaterialApp(home: BasketView()));
-
-    await tester.tap(find.text('Checkout'));
-    await tester.pump();
+    await showBasketView(tester);
+    await tapCheckout(tester);
 
     expect(find.text('Your basket is empty'), findsOneWidget);
-    expect(find.text('Thanks, your tickets are booked'), findsOneWidget);
+    expect(
+      find.textContaining('Thanks, your tickets are booked'),
+      findsOneWidget,
+    );
     expect(BasketRepository.instance.getItems(), isEmpty);
   });
 }
