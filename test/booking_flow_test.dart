@@ -5,6 +5,7 @@ import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:southsea_cinema/models/booking.dart';
 
 Future<void> bookTickets(WidgetTester tester, String quantity) async {
   await tester.tap(find.text('Book').first);
@@ -74,7 +75,7 @@ void main() {
     expect(BasketRepository.instance.getItems(), isEmpty);
   });
 
-  testWidgets('Checkout clears the basket without saving a booking',
+  testWidgets('Checkout saves a booking and clears the basket',
       (WidgetTester tester) async {
     await tester.pumpWidget(const SouthseaCinemaApp());
     await tester.pumpAndSettle();
@@ -92,5 +93,17 @@ void main() {
     );
     expect(find.text('Your basket is empty'), findsOneWidget);
     expect(BasketRepository.instance.getItems(), isEmpty);
+
+    final List<Booking>? bookings = await tester.runAsync(() async {
+      return await CinemaDatabase.instance.getAllBookings();
+    });
+
+    expect(bookings, isNotNull);
+    if (bookings != null) {
+      expect(bookings.length, 1);
+      expect(bookings[0].summary, '1 x Dune Part II');
+      expect(bookings[0].total, 7.5);
+    }
+    expect(find.text('Booking #1001'), findsOneWidget);
   });
 }
