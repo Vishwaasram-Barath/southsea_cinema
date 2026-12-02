@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
@@ -14,8 +13,14 @@ class MovieCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextStyle? titleStyle =
+        theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
+    final Color primaryTextColor =
+        titleStyle?.color ?? theme.colorScheme.onSurface;
+
     return Card(
-      color: cinemaSurface,
+      color: theme.colorScheme.surface,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -38,17 +43,19 @@ class MovieCard extends StatelessWidget {
                     children: [
                       Text(
                         movie.title,
-                        style: cinemaHeaderStyle,
+                        style: titleStyle,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         movie.ageRating,
-                        style: const TextStyle(color: cinemaFontMuted),
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         movie.synopsis,
-                        style: const TextStyle(color: cinemaFontWhite),
+                        style: TextStyle(color: primaryTextColor),
                       ),
                     ],
                   ),
@@ -61,7 +68,7 @@ class MovieCard extends StatelessWidget {
               children: [
                 Text(
                   movie.screeningTime,
-                  style: const TextStyle(color: cinemaFontWhite),
+                  style: TextStyle(color: primaryTextColor),
                 ),
                 PrimaryButton(
                   label: 'Book',
