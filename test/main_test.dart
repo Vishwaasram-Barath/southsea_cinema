@@ -11,6 +11,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:flutter/foundation.dart';
 import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() async {
@@ -124,6 +125,35 @@ void main() {
       Theme.of(tester.element(find.text(appTitle))).scaffoldBackgroundColor,
       Colors.white,
     );
+  });
+
+  testWidgets('Settings route callback updates and saves the theme',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My Settings'));
+    await tester.pumpAndSettle();
+
+    final SettingsView settingsView =
+        tester.widget<SettingsView>(find.byType(SettingsView));
+    await settingsView.onDarkModeChanged(false);
+    await tester.pumpAndSettle();
+
+    MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
+
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    expect(await prefs.getBool(prefDarkMode), isFalse);
+
+    await settingsView.onDarkModeChanged(true);
+    await tester.pumpAndSettle();
+
+    app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+    expect(await prefs.getBool(prefDarkMode), isTrue);
   });
 
   testWidgets('Home page displays movies and booking buttons',
