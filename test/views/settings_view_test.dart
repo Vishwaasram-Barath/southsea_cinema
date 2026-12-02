@@ -88,6 +88,55 @@ void main() {
     );
   });
 
+  testWidgets('SettingsView shows the saved theme mode',
+      (WidgetTester tester) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(<String, Object>{
+      prefDarkMode: false,
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsView(onDarkModeChanged: _ignoreThemeChange),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Light mode'), findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('dark_mode_switch'))).value,
+      isFalse,
+    );
+  });
+
+  testWidgets('Changing the theme switch calls the callback',
+      (WidgetTester tester) async {
+    bool? selectedDarkMode;
+    Future<void> onDarkModeChanged(bool isDarkMode) async {
+      selectedDarkMode = isDarkMode;
+    }
+
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(<String, Object>{
+      prefDarkMode: true,
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsView(onDarkModeChanged: onDarkModeChanged),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final Finder darkModeSwitch = find.byKey(const Key('dark_mode_switch'));
+    await tester.ensureVisible(darkModeSwitch);
+    await tester.tap(darkModeSwitch);
+    await tester.pumpAndSettle();
+
+    expect(selectedDarkMode, isFalse);
+    expect(find.text('Light mode'), findsOneWidget);
+  });
+
   testWidgets('SettingsView displays the form fields, switch and save button',
       (WidgetTester tester) async {
     await tester.pumpWidget(
@@ -99,7 +148,7 @@ void main() {
 
     expect(find.text('Customer Profile'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(3));
-    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byType(Switch), findsNWidgets(2));
     expect(find.text('Save Settings'), findsOneWidget);
   });
 
@@ -123,7 +172,8 @@ void main() {
     expect(find.text('Sam Taylor'), findsOneWidget);
     expect(find.text('5 Beach Road, Southsea'), findsOneWidget);
     expect(find.text('sam.taylor@example.com'), findsOneWidget);
-    final Switch switchWidget = tester.widget<Switch>(find.byType(Switch));
+    final Switch switchWidget =
+        tester.widget<Switch>(find.byType(Switch).first);
     expect(switchWidget.value, isTrue);
   });
 
@@ -144,7 +194,7 @@ void main() {
     await tester.enterText(addressField, '10 Elm Road, Portsmouth');
     await tester.enterText(emailField, 'alex@example.com');
 
-    final Finder switchFinder = find.byType(Switch);
+    final Finder switchFinder = find.byType(Switch).first;
     expect(tester.widget<Switch>(switchFinder).value, isFalse);
     await tester.tap(switchFinder);
     await tester.pump();
@@ -172,7 +222,8 @@ void main() {
     expect(find.text('Alex Smith'), findsOneWidget);
     expect(find.text('10 Elm Road, Portsmouth'), findsOneWidget);
     expect(find.text('alex@example.com'), findsOneWidget);
-    final Switch reopenedSwitch = tester.widget<Switch>(find.byType(Switch));
+    final Switch reopenedSwitch =
+        tester.widget<Switch>(find.byType(Switch).first);
     expect(reopenedSwitch.value, isTrue);
   });
 }

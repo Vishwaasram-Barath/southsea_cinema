@@ -28,6 +28,7 @@ class _SettingsViewState extends State<SettingsView> {
   late TextEditingController _addressController;
   late TextEditingController _emailController;
   bool _receiveNewsletter = false;
+  bool _isDarkMode = true;
   String _confirmationMessage = '';
 
   @override
@@ -45,6 +46,7 @@ class _SettingsViewState extends State<SettingsView> {
     final String? savedAddress = await prefs.getString(prefAddress);
     final String? savedEmail = await prefs.getString(prefEmail);
     final bool? savedNewsletter = await prefs.getBool(prefNewsletter);
+    final bool? savedDarkMode = await prefs.getBool(prefDarkMode);
 
     String name = '';
     if (savedName != null) {
@@ -66,6 +68,11 @@ class _SettingsViewState extends State<SettingsView> {
       newsletter = savedNewsletter;
     }
 
+    bool darkMode = true;
+    if (savedDarkMode != null) {
+      darkMode = savedDarkMode;
+    }
+
     if (!mounted) {
       return;
     }
@@ -74,6 +81,17 @@ class _SettingsViewState extends State<SettingsView> {
       _addressController.text = address;
       _emailController.text = email;
       _receiveNewsletter = newsletter;
+      _isDarkMode = darkMode;
+    });
+  }
+
+  Future<void> _changeDarkMode(bool isDarkMode) async {
+    await widget.onDarkModeChanged(isDarkMode);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isDarkMode = isDarkMode;
     });
   }
 
@@ -177,6 +195,24 @@ class _SettingsViewState extends State<SettingsView> {
                     setState(() {
                       _receiveNewsletter = value;
                     });
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _isDarkMode ? 'Dark mode' : 'Light mode',
+                    style: TextStyle(color: onSurface),
+                  ),
+                ),
+                Switch(
+                  key: const Key('dark_mode_switch'),
+                  value: _isDarkMode,
+                  onChanged: (bool value) async {
+                    await _changeDarkMode(value);
                   },
                 ),
               ],
