@@ -31,6 +31,43 @@ void main() {
   tearDown(() async {
     await CinemaDatabase.instance.close();
   });
+
+  testWidgets(
+      'App defines both themes and continues to use the original dark theme',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const SouthseaCinemaApp());
+
+    final MaterialApp app =
+        tester.widget<MaterialApp>(find.byType(MaterialApp));
+    final ThemeData expectedDarkTheme = ThemeData.dark().copyWith(
+      scaffoldBackgroundColor: cinemaBackground,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: cinemaBrand,
+        primary: cinemaBrand,
+        surface: cinemaSurface,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: cinemaSurface,
+        iconTheme: IconThemeData(color: cinemaBrand),
+        titleTextStyle: cinemaHeaderStyle,
+        elevation: 0,
+      ),
+    );
+
+    expect(app.theme?.brightness, Brightness.light);
+    expect(app.theme?.colorScheme.brightness, Brightness.light);
+    expect(app.darkTheme?.scaffoldBackgroundColor,
+        expectedDarkTheme.scaffoldBackgroundColor);
+    expect(app.darkTheme?.colorScheme, expectedDarkTheme.colorScheme);
+    expect(app.darkTheme?.appBarTheme, expectedDarkTheme.appBarTheme);
+    expect(app.themeMode, ThemeMode.dark);
+
+    final ThemeData activeTheme = Theme.of(tester.element(find.text(appTitle)));
+    expect(activeTheme.scaffoldBackgroundColor, cinemaBackground);
+    expect(activeTheme.colorScheme, expectedDarkTheme.colorScheme);
+    expect(activeTheme.appBarTheme, expectedDarkTheme.appBarTheme);
+  });
+
   testWidgets('Home page displays movies and booking buttons',
       (WidgetTester tester) async {
     await tester.pumpWidget(const SouthseaCinemaApp());
