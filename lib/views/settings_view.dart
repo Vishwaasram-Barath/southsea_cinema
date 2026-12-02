@@ -107,6 +107,8 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
+    final Color onSurface = Theme.of(context).colorScheme.onSurface;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(appTitle),
@@ -117,10 +119,10 @@ class _SettingsViewState extends State<SettingsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Customer Profile',
               style: TextStyle(
-                color: cinemaFontWhite,
+                color: onSurface,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -157,10 +159,10 @@ class _SettingsViewState extends State<SettingsView> {
             const SizedBox(height: 16),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Receive newsletter and offers',
-                    style: TextStyle(color: cinemaFontWhite),
+                    style: TextStyle(color: onSurface),
                   ),
                 ),
                 Switch(
@@ -185,8 +187,8 @@ class _SettingsViewState extends State<SettingsView> {
               const SizedBox(height: 12),
               Text(
                 _confirmationMessage,
-                style: const TextStyle(
-                  color: cinemaFontWhite,
+                style: TextStyle(
+                  color: onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
