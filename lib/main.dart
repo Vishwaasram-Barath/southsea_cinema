@@ -38,7 +38,7 @@ class SouthseaCinemaApp extends StatelessWidget {
           brightness: Brightness.light,
           primary: cinemaBrand,
           surface: Colors.white,
-        ),
+        ).copyWith(onSurfaceVariant: const Color(0xFF5F6675)),
         appBarTheme: AppBarTheme(
           backgroundColor: Colors.white,
           iconTheme: const IconThemeData(color: cinemaBrand),
@@ -52,7 +52,7 @@ class SouthseaCinemaApp extends StatelessWidget {
           seedColor: cinemaBrand,
           primary: cinemaBrand,
           surface: cinemaSurface,
-        ),
+        ).copyWith(onSurfaceVariant: cinemaFontMuted),
         appBarTheme: const AppBarTheme(
           backgroundColor: cinemaSurface,
           iconTheme: IconThemeData(color: cinemaBrand),
