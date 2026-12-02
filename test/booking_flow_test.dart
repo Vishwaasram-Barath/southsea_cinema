@@ -6,6 +6,8 @@ import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 Future<void> bookTickets(WidgetTester tester, String quantity) async {
   await tester.tap(find.text('Book').first);
@@ -42,6 +44,8 @@ void main() {
   setUp(() async {
     rootBundle.clear();
     BasketRepository.instance.clear();
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     sqfliteFfiInit();
     final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
       inMemoryDatabasePath,
