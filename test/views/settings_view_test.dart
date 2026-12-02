@@ -6,6 +6,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
 
+Future<void> _ignoreThemeChange(bool _) async {}
+
 ThemeData _darkTheme() {
   return ThemeData.dark().copyWith(
     colorScheme: ColorScheme.fromSeed(
@@ -35,7 +37,7 @@ Future<void> _expectSettingsTextUsesTheme(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme,
-      home: const SettingsView(),
+      home: SettingsView(onDarkModeChanged: _ignoreThemeChange),
     ),
   );
   await tester.pumpAndSettle();
@@ -88,7 +90,11 @@ void main() {
 
   testWidgets('SettingsView displays the form fields, switch and save button',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsView(onDarkModeChanged: _ignoreThemeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Customer Profile'), findsOneWidget);
@@ -107,7 +113,11 @@ void main() {
       prefNewsletter: true,
     });
 
-    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsView(onDarkModeChanged: _ignoreThemeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Sam Taylor'), findsOneWidget);
@@ -119,7 +129,11 @@ void main() {
 
   testWidgets('Saving settings stores them and they load again on reopen',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsView(onDarkModeChanged: _ignoreThemeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final Finder nameField = find.widgetWithText(TextField, 'Full name');
@@ -148,7 +162,11 @@ void main() {
     expect(await prefs.getBool(prefNewsletter), isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsView(onDarkModeChanged: _ignoreThemeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Alex Smith'), findsOneWidget);

@@ -12,7 +12,12 @@ const String prefNewsletter = 'user_newsletter';
 const String prefDarkMode = 'user_dark_mode';
 
 class SettingsView extends StatefulWidget {
-  const SettingsView({super.key});
+  final Future<void> Function(bool isDarkMode) onDarkModeChanged;
+
+  const SettingsView({
+    super.key,
+    required this.onDarkModeChanged,
+  });
 
   @override
   State<SettingsView> createState() => _SettingsViewState();

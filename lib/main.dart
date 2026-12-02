@@ -52,6 +52,18 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
     });
   }
 
+  Future<void> _setDarkMode(bool isDarkMode) async {
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    await prefs.setBool(prefDarkMode, isDarkMode);
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -97,7 +109,7 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
       routes: {
         '/': (context) => const HomeView(),
         '/basket': (context) => const BasketView(),
-        '/settings': (context) => const SettingsView(),
+        '/settings': (context) => SettingsView(onDarkModeChanged: _setDarkMode),
         //  '/listing': (context) => const MovieListing(),
       },
     );
