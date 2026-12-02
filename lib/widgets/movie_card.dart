@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
@@ -14,10 +15,9 @@ class MovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextStyle? titleStyle =
-        theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
-    final Color primaryTextColor =
-        titleStyle?.color ?? theme.colorScheme.onSurface;
+    final Color primaryTextColor = theme.colorScheme.onSurface;
+    final TextStyle titleStyle =
+        cinemaHeaderStyle.copyWith(color: primaryTextColor);
 
     return Card(
       color: theme.colorScheme.surface,
