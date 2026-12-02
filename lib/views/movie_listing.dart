@@ -54,7 +54,7 @@ class _MovieListingState extends State<MovieListing> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: cinemaSurface,
+                color: colorScheme.surface,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,43 +62,43 @@ class _MovieListingState extends State<MovieListing> {
                   Text(
                     '${widget.movie.title} (${widget.movie.ageRating})',
                     style: TextStyle(
-                      color: cinemaFontWhite,
+                      color: colorScheme.onSurface,
                       fontSize: 28,
                     ),
                   ),
                   SizedBox(height: 20),
                   Text(
                     widget.movie.synopsis,
-                    style: TextStyle(color: cinemaFontWhite),
+                    style: TextStyle(color: colorScheme.onSurface),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Southsea Cinema Room',
-              style: TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             Text(
               widget.movie.screeningTime,
-              style: TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
             const SizedBox(height: 32),
-            const Text(
+            Text(
               'Please note that Discounts / Membership Benefits will be applied once you have selected your tickets',
-              style: TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Select Quantities (Up to 5 in total)',
-              style: TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
             const SizedBox(height: 32),
-            const Text(
+            Text(
               'Tickets',
               style: TextStyle(
-                color: cinemaFontWhite,
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 20,
               ),
@@ -131,7 +131,7 @@ class _MovieListingState extends State<MovieListing> {
                 const SizedBox(width: 12),
                 Text(
                   widget.movie.formattedPrice,
-                  style: TextStyle(color: cinemaFontWhite),
+                  style: TextStyle(color: colorScheme.onSurface),
                 ),
               ],
             ),
@@ -143,7 +143,7 @@ class _MovieListingState extends State<MovieListing> {
             const SizedBox(height: 12),
             Text(
               _orderMessage,
-              style: const TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
           ],
         ),
