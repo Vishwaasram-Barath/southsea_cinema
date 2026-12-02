@@ -45,7 +45,7 @@ void main() {
         seedColor: cinemaBrand,
         primary: cinemaBrand,
         surface: cinemaSurface,
-      ),
+      ).copyWith(onSurfaceVariant: cinemaFontMuted),
       appBarTheme: const AppBarTheme(
         backgroundColor: cinemaSurface,
         iconTheme: IconThemeData(color: cinemaBrand),
@@ -56,6 +56,7 @@ void main() {
 
     expect(app.theme?.brightness, Brightness.light);
     expect(app.theme?.colorScheme.brightness, Brightness.light);
+    expect(app.theme?.colorScheme.onSurfaceVariant, const Color(0xFF5F6675));
     expect(app.darkTheme?.scaffoldBackgroundColor,
         expectedDarkTheme.scaffoldBackgroundColor);
     expect(app.darkTheme?.colorScheme, expectedDarkTheme.colorScheme);
