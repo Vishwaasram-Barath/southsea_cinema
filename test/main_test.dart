@@ -74,6 +74,58 @@ void main() {
     expect(activeTheme.appBarTheme, expectedDarkTheme.appBarTheme);
   });
 
+  testWidgets('App defaults to dark when no theme preference is saved',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+
+    final MaterialApp app =
+        tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+    expect(
+      Theme.of(tester.element(find.text(appTitle))).scaffoldBackgroundColor,
+      cinemaBackground,
+    );
+  });
+
+  testWidgets('App restores the saved dark theme preference',
+      (WidgetTester tester) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(<String, Object>{
+      prefDarkMode: true,
+    });
+
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+
+    final MaterialApp app =
+        tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+    expect(
+      Theme.of(tester.element(find.text(appTitle))).scaffoldBackgroundColor,
+      cinemaBackground,
+    );
+  });
+
+  testWidgets('App restores the saved light theme preference',
+      (WidgetTester tester) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(<String, Object>{
+      prefDarkMode: false,
+    });
+
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+
+    final MaterialApp app =
+        tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
+    expect(
+      Theme.of(tester.element(find.text(appTitle))).scaffoldBackgroundColor,
+      Colors.white,
+    );
+  });
+
   testWidgets('Home page displays movies and booking buttons',
       (WidgetTester tester) async {
     await tester.pumpWidget(const SouthseaCinemaApp());
