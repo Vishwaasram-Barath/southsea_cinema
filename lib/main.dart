@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
@@ -23,8 +24,33 @@ void main() {
   }
 }
 
-class SouthseaCinemaApp extends StatelessWidget {
+class SouthseaCinemaApp extends StatefulWidget {
   const SouthseaCinemaApp({super.key});
+
+  @override
+  State<SouthseaCinemaApp> createState() => _SouthseaCinemaAppState();
+}
+
+class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
+  ThemeMode _themeMode = ThemeMode.dark;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadThemeMode();
+  }
+
+  Future<void> _loadThemeMode() async {
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    final bool? isDarkMode = await prefs.getBool(prefDarkMode);
+    if (!mounted || isDarkMode == null) {
+      return;
+    }
+
+    setState(() {
+      _themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +92,7 @@ class SouthseaCinemaApp extends StatelessWidget {
           elevation: 0,
         ),
       ),
-      themeMode: ThemeMode.dark,
+      themeMode: _themeMode,
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeView(),
