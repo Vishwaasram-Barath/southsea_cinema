@@ -31,7 +31,22 @@ class SouthseaCinemaApp extends StatelessWidget {
     return MaterialApp(
       title: appTitle,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
+      theme: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: Colors.white,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: cinemaBrand,
+          brightness: Brightness.light,
+          primary: cinemaBrand,
+          surface: Colors.white,
+        ),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.white,
+          iconTheme: const IconThemeData(color: cinemaBrand),
+          titleTextStyle: cinemaHeaderStyle.copyWith(color: cinemaSurface),
+          elevation: 0,
+        ),
+      ),
+      darkTheme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: cinemaBackground,
         colorScheme: ColorScheme.fromSeed(
           seedColor: cinemaBrand,
@@ -45,6 +60,7 @@ class SouthseaCinemaApp extends StatelessWidget {
           elevation: 0,
         ),
       ),
+      themeMode: ThemeMode.dark,
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeView(),
