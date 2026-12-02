@@ -20,7 +20,10 @@ ThemeData _darkTheme() {
       seedColor: cinemaBrand,
       primary: cinemaBrand,
       surface: cinemaSurface,
-    ).copyWith(onSurfaceVariant: cinemaFontMuted),
+    ).copyWith(
+      onSurface: cinemaFontWhite,
+      onSurfaceVariant: cinemaFontMuted,
+    ),
     appBarTheme: const AppBarTheme(titleTextStyle: cinemaHeaderStyle),
   );
 }
@@ -32,7 +35,10 @@ ThemeData _lightTheme() {
       brightness: Brightness.light,
       primary: cinemaBrand,
       surface: Colors.white,
-    ).copyWith(onSurfaceVariant: const Color(0xFF5F6675)),
+    ).copyWith(
+      onSurface: cinemaSurface,
+      onSurfaceVariant: const Color(0xFF5F6675),
+    ),
     appBarTheme: AppBarTheme(
       titleTextStyle: cinemaHeaderStyle.copyWith(color: cinemaSurface),
     ),
