@@ -70,6 +70,51 @@ Future<void> _expectDropdownColors(
   );
 }
 
+Future<void> _expectListingColors(
+  WidgetTester tester, {
+  required ThemeData theme,
+  required Color backgroundColor,
+  required Color textColor,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: const MovieListing(movie: _movie),
+    ),
+  );
+
+  final Finder detailsFinder = find
+      .ancestor(
+        of: find.text('${_movie.title} (${_movie.ageRating})'),
+        matching: find.byType(Container),
+      )
+      .first;
+  final Container details = tester.widget<Container>(detailsFinder);
+  expect((details.decoration! as BoxDecoration).color, backgroundColor);
+
+  final List<String> themedText = <String>[
+    '${_movie.title} (${_movie.ageRating})',
+    _movie.synopsis,
+    'Southsea Cinema Room',
+    _movie.screeningTime,
+    'Please note that Discounts / Membership Benefits will be applied once you have selected your tickets',
+    'Select Quantities (Up to 5 in total)',
+    'Tickets',
+    _movie.formattedPrice,
+  ];
+
+  for (final String text in themedText) {
+    expect(tester.widget<Text>(find.text(text)).style?.color, textColor);
+  }
+
+  await tester.tap(find.text('ADD TO ORDER'));
+  await tester.pump();
+  expect(
+    tester.widget<Text>(find.text('Choose at least one ticket.')).style?.color,
+    textColor,
+  );
+}
+
 void main() {
   testWidgets('Ticket dropdown uses readable dark-theme colors',
       (WidgetTester tester) async {
@@ -84,6 +129,26 @@ void main() {
   testWidgets('Ticket dropdown uses readable light-theme colors',
       (WidgetTester tester) async {
     await _expectDropdownColors(
+      tester,
+      theme: _lightTheme(),
+      backgroundColor: Colors.white,
+      textColor: cinemaSurface,
+    );
+  });
+
+  testWidgets('Film page uses the existing dark theme colors',
+      (WidgetTester tester) async {
+    await _expectListingColors(
+      tester,
+      theme: _darkTheme(),
+      backgroundColor: cinemaSurface,
+      textColor: cinemaFontWhite,
+    );
+  });
+
+  testWidgets('Film page uses the active light theme colors',
+      (WidgetTester tester) async {
+    await _expectListingColors(
       tester,
       theme: _lightTheme(),
       backgroundColor: Colors.white,
