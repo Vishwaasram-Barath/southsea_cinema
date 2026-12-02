@@ -9,6 +9,7 @@ const String prefName = 'user_name';
 const String prefAddress = 'user_address';
 const String prefEmail = 'user_email';
 const String prefNewsletter = 'user_newsletter';
+const String prefDarkMode = 'user_dark_mode';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
