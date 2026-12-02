@@ -3,12 +3,87 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
+
+ThemeData _darkTheme() {
+  return ThemeData.dark().copyWith(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: cinemaBrand,
+      primary: cinemaBrand,
+      surface: cinemaSurface,
+    ).copyWith(onSurface: cinemaFontWhite),
+  );
+}
+
+ThemeData _lightTheme() {
+  return ThemeData.light().copyWith(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: cinemaBrand,
+      brightness: Brightness.light,
+      primary: cinemaBrand,
+      surface: Colors.white,
+    ).copyWith(onSurface: cinemaSurface),
+  );
+}
+
+Future<void> _expectSettingsTextUsesTheme(
+  WidgetTester tester, {
+  required ThemeData theme,
+  required Color onSurface,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: const SettingsView(),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  expect(
+    tester.widget<Text>(find.text('Customer Profile')).style?.color,
+    onSurface,
+  );
+  expect(
+    tester
+        .widget<Text>(find.text('Receive newsletter and offers'))
+        .style
+        ?.color,
+    onSurface,
+  );
+
+  await tester.enterText(find.widgetWithText(TextField, 'Full name'), 'Alex');
+  await tester.tap(find.text('Save Settings'));
+  await tester.pumpAndSettle();
+
+  expect(
+    tester.widget<Text>(find.text('Settings saved for Alex')).style?.color,
+    onSurface,
+  );
+}
 
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+  });
+
+  testWidgets('Settings text uses the existing dark theme colors',
+      (WidgetTester tester) async {
+    await _expectSettingsTextUsesTheme(
+      tester,
+      theme: _darkTheme(),
+      onSurface: cinemaFontWhite,
+    );
+  });
+
+  testWidgets('Settings text uses the active light theme colors',
+      (WidgetTester tester) async {
+    await _expectSettingsTextUsesTheme(
+      tester,
+      theme: _lightTheme(),
+      onSurface: cinemaSurface,
+    );
   });
 
   testWidgets('SettingsView displays the form fields, switch and save button',
